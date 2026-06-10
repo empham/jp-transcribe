@@ -1,0 +1,47 @@
+# === Virtual environment ===
+venv/
+.venv/
+env/
+
+# === Audio files (copyrighted — never commit) ===
+audio/
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.flac
+*.aac
+
+# === Exported transcriptions ===
+exports/
+*.txt
+
+# === Python cache ===
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# === Whisper model cache (large files, downloaded automatically) ===
+~/.cache/whisper/
+.whisper_cache/
+
+# === OS files ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === VSCode (keep launch configs, ignore local settings) ===
+.vscode/settings.json
+.vscode/*.log
+
+# === Pytest / coverage ===
+.pytest_cache/
+.coverage
+htmlcov/
+
+# === Distribution / packaging (if you ever build an installer) ===
+dist/
+build/
+*.egg-info/
