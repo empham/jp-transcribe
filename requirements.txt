@@ -1,0 +1,18 @@
+# === Core audio ===
+pygame==2.6.1          # audio playback and looping
+pydub==0.25.1          # audio slicing and speed adjustment
+# note: pydub requires ffmpeg installed on your system (not via pip)
+# mac:     brew install ffmpeg
+# windows: winget install ffmpeg   (or choco install ffmpeg)
+# linux:   sudo apt install ffmpeg
+
+# === GUI ===
+# tkinter is built into Python — no install needed
+
+# === Utilities ===
+numpy==1.26.4          # array operations; also required by whisper later
+
+# === Future: transcription (uncomment when ready) ===
+# openai-whisper==20231117
+# torch==2.2.2          # whisper dependency; install separately per your OS/GPU
+                        # see: https://pytorch.org/get-started/locally/

@@ -14,7 +14,7 @@ audio/
 
 # === Exported transcriptions ===
 exports/
-*.txt
+exports/*.txt
 
 # === Python cache ===
 __pycache__/
