@@ -66,7 +66,7 @@ python main.py
 ## Project Structure
 
 ```
-jp-transcription-tool/
+jp-transcribe/
 ├── main.py                 # App entry point
 ├── requirements.txt        # Python dependencies
 ├── .gitignore              # Excludes audio files and venv
