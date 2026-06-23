@@ -1,7 +1,7 @@
 """Audio playback engine for the JP Transcription Tool.
 
-Wraps pygame.mixer to provide simple play, pause, and toggle controls.
-All audio logic lives here — the GUI never touches pygame directly.
+Wraps PySide6's QMediaPlayer to provide play, pause, and toggle controls.
+All audio logic lives here — the GUI never touches QMediaPlayer directly.
 
 Typical usage::
 
@@ -14,20 +14,21 @@ Author:
     Emily (empham)
 
 Version:
-    0.1.0
+    0.2.0
 
 License:
     MIT
 """
 
-import pygame
+from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
+from PySide6.QtCore import QUrl
 
 
 class Player:
     """Manages audio file loading and playback state.
 
-    Wraps pygame.mixer.music to provide a clean interface for the GUI.
-    Only one file can be loaded at a time.
+    Wraps QMediaPlayer and QAudioOutput to provide a clean interface
+    for the GUI. Only one file can be loaded at a time.
 
     Attributes:
         file_path (str | None): Path to the currently loaded audio file,
@@ -35,13 +36,17 @@ class Player:
         is_playing (bool): True if audio is currently playing.
 
     Note:
-        pygame.mixer is initialised on instantiation. Only one Player
-        instance should exist at a time.
+        A QApplication must exist before instantiating this class,
+        as QMediaPlayer depends on the Qt event loop.
     """
 
     def __init__(self):
-        """Initialise the Player and start pygame's audio mixer."""
-        pygame.mixer.init()
+        """Initialise the Player, QMediaPlayer, and audio output."""
+        self._media_player = QMediaPlayer()
+        self._audio_output = QAudioOutput()
+        self._media_player.setAudioOutput(self._audio_output)
+        self._audio_output.setVolume(1.0)
+
         self.file_path: str | None = None
         self.is_playing: bool = False
 
@@ -51,30 +56,22 @@ class Player:
         Replaces any previously loaded file. Does not start playback.
 
         Args:
-            file_path (str): Absolute or relative path to the audio file.
+            file_path (str): Absolute path to the audio file.
                 Supports .mp3, .wav, .m4a, and .ogg via ffmpeg/pydub.
-
-        Raises:
-            pygame.error: If the file cannot be loaded by pygame.
         """
         self.file_path = file_path
-        pygame.mixer.music.load(file_path)
+        self._media_player.setSource(QUrl.fromLocalFile(file_path))
         self.is_playing = False
 
     def play(self):
-        """Start or resume playback.
+        """Start or resume playback from the current position.
 
-        If audio is paused, resumes from the paused position.
-        If audio has not started, plays from the beginning.
         Does nothing if no file is loaded or audio is already playing.
         """
         if self.file_path is None:
             return
         if not self.is_playing:
-            if pygame.mixer.music.get_busy():
-                pygame.mixer.music.unpause()
-            else:
-                pygame.mixer.music.play()
+            self._media_player.play()
             self.is_playing = True
 
     def pause(self):
@@ -83,7 +80,7 @@ class Player:
         Does nothing if audio is not currently playing.
         """
         if self.is_playing:
-            pygame.mixer.music.pause()
+            self._media_player.pause()
             self.is_playing = False
 
     def toggle(self):

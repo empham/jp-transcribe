@@ -1,7 +1,7 @@
 """Entry point for the JP Transcription Tool.
 
-Initialises the tkinter root window, hands it to the App class,
-and starts the main event loop.
+Initialises the QApplication, creates the main window, and starts
+the Qt event loop.
 
 Run from the project root with::
 
@@ -11,21 +11,23 @@ Author:
     Emily (empham)
 
 Version:
-    0.1.0
+    0.2.0
 
 License:
     MIT
 """
 
-import tkinter as tk
-from app.gui import App
+import sys
+from PySide6.QtWidgets import QApplication
+from app.gui import MainWindow
 
 
 def main():
-    """Create the root window and start the application."""
-    root = tk.Tk()
-    App(root)
-    root.mainloop()
+    """Create the QApplication and main window, then start the event loop."""
+    app = QApplication(sys.argv)
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec())
 
 
 if __name__ == "__main__":
