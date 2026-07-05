@@ -1,7 +1,7 @@
-"""Main application window and UI widgets for the JP Transcription Tool.
+"""Main application window for the JP Transcription Tool.
 
-Builds the PySide6 window and all controls. Delegates all audio operations
-to Player — no QMediaPlayer logic lives here.
+Loads the compiled Qt Designer UI, wires all signals to handlers,
+and delegates audio operations to Player.
 
 Typical usage::
 
@@ -11,88 +11,147 @@ Typical usage::
     app.exec()
 
 Author:
-    Emily (empham)
+    Your Name
 
 Version:
-    0.2.0
+    0.3.0
 
 License:
     MIT
 """
 
-from PySide6.QtWidgets import (
-    QMainWindow, QWidget, QLabel,
-    QPushButton, QHBoxLayout, QVBoxLayout, QFileDialog
-)
-from PySide6.QtCore import (Qt, QSize)
+from PySide6.QtWidgets import QMainWindow, QFileDialog
+from PySide6.QtGui import QPixmap, QIcon, QMovie
+from PySide6.QtCore import Qt, QSize
 from app.player import Player
+from app.ui_main_window import Ui_MainWindow
+import app.resources_rc
 
 
 class MainWindow(QMainWindow):
     """Builds and manages the main application window.
 
-    Owns the Player instance and all UI widgets. Responds to user
-    actions via Qt signals connected to handler methods.
+    Loads the Designer-generated UI, owns the Player instance, and
+    connects all widget signals to their handler methods.
 
     Attributes:
+        ui (Ui_MainWindow): The compiled Designer UI — all widgets
+            are accessed through this object (e.g. self.ui.play_pause_btn).
         player (Player): The audio playback engine.
-        file_label (QLabel): Displays the name of the loaded file.
-        play_btn (QPushButton): Toggles playback; disabled until a file loads.
+        _slider_held (bool): True while the user is dragging the slider,
+            used to prevent the slider jumping back during drag.
+
+    Note:
+        Never edit ui_main_window.py directly — regenerate it with
+        pyside6-uic whenever the Designer layout changes.
     """
 
     def __init__(self):
-        """Initialise the MainWindow, create the Player, and build all widgets."""
-        super().__init__()  # calls parent initializer
-        self.setWindowTitle("JP Transcription Tool")
-        self.setFixedSize(QSize(512, 512)) #(w,h)
+        """Initialise the MainWindow, load the UI, and wire all signals."""
+        super().__init__()
+        self.ui = Ui_MainWindow()
+        self.ui.setupUi(self)
 
         self.player = Player()
+        self._slider_held = False
 
-        self._build_ui()
+        self._connect_signals()
+        self._init_display()
+        self._init_icons()
 
-    def _build_ui(self):
-        """Create and lay out all widgets in the main window.
+    # ------------------------------------------------------------------
+    # Setup
+    # ------------------------------------------------------------------
 
-        Uses a central widget with a QVBoxLayout containing a file
-        label row and a button row via QHBoxLayout.
+    def _connect_signals(self):
+        """Connect all widget signals to their handler methods.
+
+        Groups connections by widget for readability. Add new connections
+        here as new controls are introduced.
         """
-        # --- Central widget and root layout ---
-        central = QWidget()
-        self.setCentralWidget(central)
-        root_layout = QVBoxLayout(central)
-        root_layout.setContentsMargins(16, 16, 16, 16)
-        root_layout.setSpacing(12)
+        # buttons
+        self.ui.load_btn.clicked.connect(self._open_file)
+        self.ui.play_pause_btn.clicked.connect(self._toggle_playback)
+        self.ui.forward_btn.clicked.connect(self.player.seek_forward)
+        self.ui.back_btn.clicked.connect(self.player.seek_backward)
+        self.ui.loop_btn.clicked.connect(self._toggle_loop)
 
-        # --- File label ---
-        self.file_label = QLabel("No file loaded")
-        self.file_label.setAlignment(Qt.AlignLeft)
-        self.file_label.setStyleSheet("color: gray; font-size: 13px;")
-        root_layout.addWidget(self.file_label)
+        # track slider — user interaction
+        self.ui.track_slider.sliderPressed.connect(self._on_slider_pressed)
+        self.ui.track_slider.sliderReleased.connect(self._on_slider_released)
 
-        # --- Button row ---
-        btn_row = QHBoxLayout()
-        btn_row.setSpacing(12)
+        # media player signals — keep slider and UI in sync with playback
+        self.player.media_player.positionChanged.connect(self._on_position_changed)
+        self.player.media_player.durationChanged.connect(self._on_duration_changed)
 
-        open_btn = QPushButton("Open Audio File")
-        open_btn.setFixedHeight(36)
-        # signal: clicked fires _open_file when button is pressed
-        open_btn.clicked.connect(self._open_file)
-        btn_row.addWidget(open_btn)
+    def _init_icons(self):
+        """Set icons and scale them to match button dimensions."""
+        icon_size = QSize(80, 80)  # match whatever fixed size you set in Designer
 
-        self.play_btn = QPushButton("▶  Play")
-        self.play_btn.setFixedHeight(36)
-        self.play_btn.setEnabled(False)  # disabled until a file is loaded
-        # signal: clicked fires _toggle_playback when button is pressed
-        self.play_btn.clicked.connect(self._toggle_playback)
-        btn_row.addWidget(self.play_btn)
+        self.ui.play_pause_btn.setIcon(QIcon(":/icons/play-btn-red.png"))
+        self.ui.play_pause_btn.setIconSize(icon_size)
 
-        root_layout.addLayout(btn_row)
+        self.ui.forward_btn.setIcon(QIcon(":/icons/R-arrw-btn.png"))
+        self.ui.forward_btn.setIconSize(icon_size)
+
+        self.ui.back_btn.setIcon(QIcon(":/icons/L-arrw-btn.png"))
+        self.ui.back_btn.setIconSize(icon_size)
+
+        self.ui.load_btn.setIcon(QIcon(":/icons/sqr-btn-base.png"))
+        self.ui.load_btn.setIconSize(icon_size)
+
+        self.ui.track_back_btn.setIcon(QIcon(":/icons/L-arrw-bar-btn.png"))
+        self.ui.track_back_btn.setIconSize(icon_size)
+
+        self.ui.track_forward_btn.setIcon(QIcon(":/icons/R-arrw-bar-btn.png"))
+        self.ui.track_forward_btn.setIconSize(icon_size)
+
+        self.ui.loop_btn.setIcon(QIcon(":/icons/sqr-btn-base.png"))
+        self.ui.loop_btn.setIconSize(icon_size)
+
+    def _init_display(self):
+        """Set initial widget states before any file is loaded.
+
+        Disables playback controls and sets placeholder graphics.
+        """
+        # disable all playback controls until a file is loaded
+        self._set_playback_controls_enabled(False)
+
+        # center display GIF
+        self._movie = QMovie(":/backgrounds/deku-bakugo.gif")
+        self.ui.center_display.setMovie(self._movie)
+        self.ui.center_display.setScaledContents(True)
+        self._movie.start()
+
+        # status indicator
+        self.ui.on_air_sign.setPixmap(QPixmap(":/icons/on-air-OFF.png"))
+        self.ui.on_air_sign.setScaledContents(True)
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+
+    def _set_playback_controls_enabled(self, enabled: bool):
+        """Enable or disable all playback controls as a group.
+
+        Args:
+            enabled (bool): True to enable controls, False to disable.
+        """
+        self.ui.play_pause_btn.setEnabled(enabled)
+        self.ui.forward_btn.setEnabled(enabled)
+        self.ui.back_btn.setEnabled(enabled)
+        self.ui.track_slider.setEnabled(enabled)
+        self.ui.loop_btn.setEnabled(enabled)
+
+    # ------------------------------------------------------------------
+    # Handlers
+    # ------------------------------------------------------------------
 
     def _open_file(self):
-        """Open a file picker and load the selected audio file into the Player.
+        """Open a file picker and load the selected audio file into Player.
 
-        Updates the file label with the chosen filename and enables the
-        play button. Does nothing if the user cancels the dialog.
+        Enables playback controls and updates the status indicator on
+        success. Does nothing if the user cancels the dialog.
         """
         path, _ = QFileDialog.getOpenFileName(
             self,
@@ -104,17 +163,56 @@ class MainWindow(QMainWindow):
             return
 
         self.player.load(path)
+        self._set_playback_controls_enabled(True)
 
-        filename = path.split("/")[-1]
-        self.file_label.setText(filename)
-        self.file_label.setStyleSheet("color: white; font-size: 13px;")
-        self.play_btn.setEnabled(True)
+        # swap status indicator to file-loaded state
+        self.ui.on_air_sign.setPixmap(QPixmap(":/icons/on-air-ON.png"))
 
     def _toggle_playback(self):
-        """Toggle playback and update the play button label to match."""
+        """Toggle playback and update the play/pause button icon."""
         self.player.toggle()
 
+        # swap icon based on state — uncomment when assets are ready
         if self.player.is_playing:
-            self.play_btn.setText("⏸  Pause")
+            self.ui.play_pause_btn.setIcon(QIcon(":/icons/pause-btn-red.png"))
         else:
-            self.play_btn.setText("▶  Play")
+            self.ui.play_pause_btn.setIcon(QIcon(":/icons/play-btn-red.png"))
+
+    def _toggle_loop(self):
+        """Handle loop button press.
+
+        Loop logic will be implemented in a future update.
+        """
+        pass
+
+    def _on_slider_pressed(self):
+        """Record that the user has grabbed the slider.
+
+        Prevents positionChanged from fighting the user's drag.
+        """
+        self._slider_held = True
+
+    def _on_slider_released(self):
+        """Seek to the slider position when the user releases it."""
+        self._slider_held = False
+        position_ms = self.ui.track_slider.value()
+        self.player.seek_to(position_ms)
+
+    def _on_position_changed(self, position_ms: int):
+        """Update the track slider as audio plays.
+
+        Args:
+            position_ms (int): Current playback position in milliseconds,
+                emitted automatically by QMediaPlayer.
+        """
+        if not self._slider_held:
+            self.ui.track_slider.setValue(position_ms)
+
+    def _on_duration_changed(self, duration_ms: int):
+        """Set the slider maximum when a file is loaded.
+
+        Args:
+            duration_ms (int): Total duration of the loaded file in
+                milliseconds, emitted automatically by QMediaPlayer.
+        """
+        self.ui.track_slider.setMaximum(duration_ms)

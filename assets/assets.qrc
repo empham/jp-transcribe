@@ -1,0 +1,17 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/icons">
+        <file alias="L-arrw-bar-btn.png">icons/L-arrw-bar-btn.png</file>
+        <file alias="L-arrw-btn.png">icons/L-arrw-btn.png</file>
+        <file alias="R-arrw-bar-btn.png">icons/R-arrw-bar-btn.png</file>
+        <file alias="R-arrw-btn.png">icons/R-arrw-btn.png</file>
+        <file alias="on-air-ON.png">icons/on-air-ON.png</file>
+        <file alias="on-air-OFF.png">icons/on-air-OFF.png</file>
+        <file alias="pause-btn-red.png">icons/pause-btn-red.png</file>
+        <file alias="play-btn-red.png">icons/play-btn-red.png</file>
+        <file alias="sqr-btn-base.png">icons/sqr-btn-base.png</file>
+    </qresource>
+    <qresource prefix="/backgrounds">
+        <file alias="deku-bakugo.gif">backgrounds/deku-bakugo.gif</file>
+    </qresource>
+</RCC>

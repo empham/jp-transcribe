@@ -8,10 +8,10 @@ Run from the project root with::
     python main.py
 
 Author:
-    Emily (empham)
+    Your Name
 
 Version:
-    0.2.0
+    0.3.0
 
 License:
     MIT
@@ -27,6 +27,11 @@ def main():
     app = QApplication(sys.argv)
     window = MainWindow()
     window.show()
+
+    with open("assets/style.qss", "r") as f:
+            _style = f.read()
+            app.setStyleSheet(_style)
+
     sys.exit(app.exec())
 
 
