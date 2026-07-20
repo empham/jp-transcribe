@@ -124,7 +124,7 @@ class MainWindow(QMainWindow):
         self._movie.start()
 
         # status indicator
-        self.ui.on_air_sign.setPixmap(QPixmap(":/icons/on-air-OFF.png"))
+        self.ui.on_air_sign.setPixmap(QPixmap(":/icons/on-air-default.png"))
         self.ui.on_air_sign.setScaledContents(True)
 
     # ------------------------------------------------------------------
@@ -167,7 +167,7 @@ class MainWindow(QMainWindow):
 
         # update load button icon to indicate a file is loaded
         self.ui.load_btn.setIcon(QIcon(":/icons/load-btn-active.png"))
-        
+
         # swap status indicator to file-loaded state
         self.ui.on_air_sign.setPixmap(QPixmap(":/icons/on-air-active.png"))
 
