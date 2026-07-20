@@ -28,6 +28,11 @@ A desktop app for transcribing and translating Japanese audio — built to suppo
 - Python 3.10 or 3.11
 - `ffmpeg` installed on your system (see below)
 
+### Fonts
+This app bundles [DotGothic16](https://fonts.google.com/specimen/DotGothic16)
+(SIL Open Font License 1.1) for full kanji/hiragana/katakana support.
+The font is compiled into `resources_rc.py` — no system installation needed.
+
 ### Install ffmpeg
 
 | OS | Command |

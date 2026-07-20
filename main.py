@@ -19,6 +19,7 @@ License:
 
 import sys
 from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QFontDatabase, QFont
 from app.gui import MainWindow
 
 
@@ -28,6 +29,15 @@ def main():
     window = MainWindow()
     window.show()
 
+    # Import custom font
+    font_id = QFontDatabase.addApplicationFont(":/fonts/DotGothic16-Regular.ttf")
+    families = QFontDatabase.applicationFontFamilies(font_id)
+    if families:
+         app.setFont(QFont(families[0], 10))  # Set the font size to 10
+    else:
+         print("Failed to load DotGothic16 font.")
+
+    # Load the custom stylesheet
     with open("assets/style.qss", "r") as f:
             _style = f.read()
             app.setStyleSheet(_style)
