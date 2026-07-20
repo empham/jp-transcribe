@@ -91,19 +91,19 @@ class MainWindow(QMainWindow):
         self.ui.play_pause_btn.setIcon(QIcon(":/icons/play-btn-red.png"))
         self.ui.play_pause_btn.setIconSize(icon_size)
 
-        self.ui.forward_btn.setIcon(QIcon(":/icons/R-arrw-btn.png"))
+        self.ui.forward_btn.setIcon(QIcon(":/icons/forward-btn.png"))
         self.ui.forward_btn.setIconSize(icon_size)
 
-        self.ui.back_btn.setIcon(QIcon(":/icons/L-arrw-btn.png"))
+        self.ui.back_btn.setIcon(QIcon(":/icons/back-btn.png"))
         self.ui.back_btn.setIconSize(icon_size)
 
-        self.ui.load_btn.setIcon(QIcon(":/icons/sqr-btn-base.png"))
+        self.ui.load_btn.setIcon(QIcon(":/icons/load-btn-default.png"))
         self.ui.load_btn.setIconSize(icon_size)
 
-        self.ui.track_back_btn.setIcon(QIcon(":/icons/L-arrw-bar-btn.png"))
+        self.ui.track_back_btn.setIcon(QIcon(":/icons/track-back-btn.png"))
         self.ui.track_back_btn.setIconSize(icon_size)
 
-        self.ui.track_forward_btn.setIcon(QIcon(":/icons/R-arrw-bar-btn.png"))
+        self.ui.track_forward_btn.setIcon(QIcon(":/icons/track-forward-btn.png"))
         self.ui.track_forward_btn.setIconSize(icon_size)
 
         self.ui.loop_btn.setIcon(QIcon(":/icons/sqr-btn-base.png"))
@@ -165,8 +165,11 @@ class MainWindow(QMainWindow):
         self.player.load(path)
         self._set_playback_controls_enabled(True)
 
+        # update load button icon to indicate a file is loaded
+        self.ui.load_btn.setIcon(QIcon(":/icons/load-btn-active.png"))
+        
         # swap status indicator to file-loaded state
-        self.ui.on_air_sign.setPixmap(QPixmap(":/icons/on-air-ON.png"))
+        self.ui.on_air_sign.setPixmap(QPixmap(":/icons/on-air-active.png"))
 
     def _toggle_playback(self):
         """Toggle playback and update the play/pause button icon."""

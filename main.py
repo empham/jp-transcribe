@@ -21,6 +21,7 @@ import sys
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QFontDatabase, QFont
 from app.gui import MainWindow
+import app.resources_rc
 
 
 def main():
