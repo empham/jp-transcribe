@@ -71,10 +71,23 @@ class MainWindow(QMainWindow):
         """
         # buttons
         self.ui.load_btn.clicked.connect(self._open_file)
+        self.ui.play_pause_btn.pressed.connect(self._on_play_pause_pressed)
         self.ui.play_pause_btn.clicked.connect(self._toggle_playback)
         self.ui.forward_btn.clicked.connect(self.player.seek_forward)
         self.ui.back_btn.clicked.connect(self.player.seek_backward)
         self.ui.loop_btn.clicked.connect(self._toggle_loop)
+
+                # press-state icon feedback for buttons with a fixed idle icon
+        self._wire_press_effect(
+            self.ui.forward_btn,
+            ":/icons/forward-btn.png",
+            ":/icons/forward-btn-pressed.png",
+        )
+        self._wire_press_effect(
+            self.ui.back_btn,
+            ":/icons/back-btn.png",
+            ":/icons/back-btn-pressed.png",
+        )
 
         # track slider — user interaction
         self.ui.track_slider.sliderPressed.connect(self._on_slider_pressed)
@@ -84,6 +97,24 @@ class MainWindow(QMainWindow):
         self.player.media_player.positionChanged.connect(self._on_position_changed)
         self.player.media_player.durationChanged.connect(self._on_duration_changed)
 
+    def _wire_press_effect(self, button, idle_icon: str, pressed_icon: str):
+        """Wire press/release signals to swap a button's icon for feedback.
+
+        Use this for buttons whose idle icon is fixed (i.e. doesn't depend
+        on any playback state). For stateful buttons like play_pause_btn,
+        wire the pressed handler manually instead — see
+        _on_play_pause_pressed for why.
+
+        Args:
+            button (QPushButton): The button to wire press feedback for.
+            idle_icon (str): Resource path (":/icons/...") shown at rest
+                and restored on release.
+            pressed_icon (str): Resource path shown while the button is
+                held down.
+        """
+        button.pressed.connect(lambda: button.setIcon(QIcon(pressed_icon)))
+        button.released.connect(lambda: button.setIcon(QIcon(idle_icon)))
+        
     def _init_icons(self):
         """Set icons and scale them to match button dimensions."""
         icon_size = QSize(80, 80)  # match whatever fixed size you set in Designer
@@ -187,6 +218,13 @@ class MainWindow(QMainWindow):
         Loop logic will be implemented in a future update.
         """
         pass
+
+    def _on_play_pause_pressed(self):
+        """Show the pressed-state icon immediately on mouse-down."""
+        if self.player.is_playing:
+            self.ui.play_pause_btn.setIcon(QIcon(":/icons/pause-btn-red-pressed.png"))
+        else:
+            self.ui.play_pause_btn.setIcon(QIcon(":/icons/play-btn-red-pressed.png"))
 
     def _on_slider_pressed(self):
         """Record that the user has grabbed the slider.

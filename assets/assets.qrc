@@ -9,12 +9,16 @@
     <qresource prefix="/icons">
         <file alias="track-back-btn.png">icons/track-back-btn.png</file>
         <file alias="back-btn.png">icons/back-btn.png</file>
+        <file alias="back-btn-pressed.png">icons/back-btn-pressed.png</file>
         <file alias="track-forward-btn.png">icons/track-forward-btn.png</file>
         <file alias="forward-btn.png">icons/forward-btn.png</file>
+        <file alias="forward-btn-pressed.png">icons/forward-btn-pressed.png</file>
         <file alias="on-air-active.png">icons/on-air-active.png</file>
         <file alias="on-air-default.png">icons/on-air-default.png</file>
         <file alias="pause-btn-red.png">icons/pause-btn-red.png</file>
+        <file alias="pause-btn-red-pressed.png">icons/pause-btn-red-pressed.png</file>
         <file alias="play-btn-red.png">icons/play-btn-red.png</file>
+        <file alias="play-btn-red-pressed.png">icons/play-btn-red-pressed.png</file>
         <file alias="load-btn-default.png">icons/load-btn-default.png</file>
         <file alias="load-btn-active.png">icons/load-btn-active.png</file>
         <file alias="sqr-btn-base.png">icons/sqr-btn-base.png</file>
