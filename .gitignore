@@ -3,6 +3,9 @@ venv/
 .venv/
 env/
 
+# === Raw assets ===
+assets/raw/*
+
 # === Audio files (copyrighted — never commit) ===
 audio/
 *.mp3
