@@ -23,7 +23,7 @@ License:
 from PySide6.QtWidgets import QMainWindow, QFileDialog
 from PySide6.QtGui import QPixmap, QIcon, QMovie
 from PySide6.QtCore import Qt, QSize
-from app.player import Player
+from app.player import Player, LoopMode
 from app.ui_main_window import Ui_MainWindow
 import app.resources_rc
 
@@ -73,11 +73,11 @@ class MainWindow(QMainWindow):
         self.ui.load_btn.clicked.connect(self._open_file)
         self.ui.play_pause_btn.pressed.connect(self._on_play_pause_pressed)
         self.ui.play_pause_btn.clicked.connect(self._toggle_playback)
-        self.ui.forward_btn.clicked.connect(self.player.seek_forward)
-        self.ui.back_btn.clicked.connect(self.player.seek_backward)
-        self.ui.loop_btn.clicked.connect(self._toggle_loop)
+        self.ui.forward_btn.clicked.connect(self._on_forward_clicked)
+        self.ui.back_btn.clicked.connect(self._on_back_clicked)
+        self.ui.loop_btn.clicked.connect(self._on_loop_clicked)
 
-                # press-state icon feedback for buttons with a fixed idle icon
+        # press-state icon feedback for buttons with a fixed idle icon
         self._wire_press_effect(
             self.ui.forward_btn,
             ":/icons/forward-btn.png",
@@ -137,7 +137,7 @@ class MainWindow(QMainWindow):
         self.ui.track_forward_btn.setIcon(QIcon(":/icons/track-forward-btn.png"))
         self.ui.track_forward_btn.setIconSize(icon_size)
 
-        self.ui.loop_btn.setIcon(QIcon(":/icons/sqr-btn-base.png"))
+        self.ui.loop_btn.setIcon(QIcon(":/icons/loop-btn-default.png"))
         self.ui.loop_btn.setIconSize(icon_size)
 
     def _init_display(self):
@@ -148,11 +148,11 @@ class MainWindow(QMainWindow):
         # disable all playback controls until a file is loaded
         self._set_playback_controls_enabled(False)
 
-        # center display GIF
-        self._movie = QMovie(":/backgrounds/deku-bakugo.gif")
-        self.ui.center_display.setMovie(self._movie)
-        self.ui.center_display.setScaledContents(True)
-        self._movie.start()
+        # # center display GIF
+        # self._movie = QMovie(":/backgrounds/deku-bakugo.gif")
+        # self.ui.center_display.setMovie(self._movie)
+        # self.ui.center_display.setScaledContents(True)
+        # self._movie.start()
 
         # status indicator
         self.ui.on_air_sign.setPixmap(QPixmap(":/icons/on-air-default.png"))
@@ -195,6 +195,7 @@ class MainWindow(QMainWindow):
 
         self.player.load(path)
         self._set_playback_controls_enabled(True)
+        self._update_loop_icon(self.player.loop_mode)
 
         # update load button icon to indicate a file is loaded
         self.ui.load_btn.setIcon(QIcon(":/icons/load-btn-active.png"))
@@ -212,12 +213,37 @@ class MainWindow(QMainWindow):
         else:
             self.ui.play_pause_btn.setIcon(QIcon(":/icons/play-btn-red.png"))
 
-    def _toggle_loop(self):
-        """Handle loop button press.
+    def _on_loop_clicked(self):
+        """Cycle the loop state and update the button icon."""
+        mode = self.player.cycle_loop()
+        self._update_loop_icon(mode)
 
-        Loop logic will be implemented in a future update.
+    def _on_forward_clicked(self):
+        """Seek forward. player.seek_forward() cancels any active loop
+        internally, so the icon here just reflects the resulting state.
         """
-        pass
+        self.player.seek_forward()
+        self._update_loop_icon(self.player.loop_mode)
+
+    def _on_back_clicked(self):
+        """Seek backward. player.seek_backward() cancels any active loop
+        internally, so the icon here just reflects the resulting state.
+        """
+        self.player.seek_backward()
+        self._update_loop_icon(self.player.loop_mode)
+
+    def _update_loop_icon(self, mode: LoopMode):
+        """Set the loop button icon to match the given loop state.
+
+        Args:
+            mode (LoopMode): the loop state to reflect.
+        """
+        icon_map = {
+            LoopMode.OFF: ":/icons/loop-btn-default.png",
+            LoopMode.FIVE: ":/icons/loop-btn-5.png",
+            LoopMode.TEN: ":/icons/loop-btn-10.png",
+        }
+        self.ui.loop_btn.setIcon(QIcon(icon_map[mode]))
 
     def _on_play_pause_pressed(self):
         """Show the pressed-state icon immediately on mouse-down."""
@@ -238,6 +264,7 @@ class MainWindow(QMainWindow):
         self._slider_held = False
         position_ms = self.ui.track_slider.value()
         self.player.seek_to(position_ms)
+        self._update_loop_icon(self.player.loop_mode)
 
     def _on_position_changed(self, position_ms: int):
         """Update the track slider as audio plays.
