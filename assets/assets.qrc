@@ -21,6 +21,12 @@
         <file alias="play-btn-red-pressed.png">icons/play-btn-red-pressed.png</file>
         <file alias="load-btn-default.png">icons/load-btn-default.png</file>
         <file alias="load-btn-active.png">icons/load-btn-active.png</file>
+        <file alias="loop-btn-default.png">icons/loop-btn-default.png</file>
+        <file alias="loop-btn-default-pressed.png">icons/loop-btn-default-pressed.png</file>
+        <file alias="loop-btn-5.png">icons/loop-btn-5.png</file>
+        <file alias="loop-btn-5-pressed.png">icons/loop-btn-5-pressed.png</file>
+        <file alias="loop-btn-10.png">icons/loop-btn-10.png</file>
+        <file alias="loop-btn-10-pressed.png">icons/loop-btn-10-pressed.png</file>
         <file alias="sqr-btn-base.png">icons/sqr-btn-base.png</file>
     </qresource>
 </RCC>
