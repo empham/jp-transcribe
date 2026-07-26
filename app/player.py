@@ -206,3 +206,13 @@ class Player:
     @property
     def loop_mode(self) -> LoopMode:
         return self._loop_mode
+
+    @property
+    def loop_start_ms(self) -> int | None:
+        """int | None: Start of the active loop region, or None if off."""
+        return self._loop_start_ms
+
+    @property
+    def loop_end_ms(self) -> int | None:
+        """int | None: End of the active loop region, or None if off."""
+        return self._loop_end_ms

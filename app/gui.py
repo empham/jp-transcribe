@@ -174,6 +174,14 @@ class MainWindow(QMainWindow):
         self.ui.track_slider.setEnabled(enabled)
         self.ui.loop_btn.setEnabled(enabled)
 
+    def _update_loop_markers(self):
+        """Sync the track slider's loop-region overlay to the player's state."""
+        if self.player.loop_mode == LoopMode.OFF:
+            self.ui.track_slider.set_loop_region(None, None)
+        else:
+            self.ui.track_slider.set_loop_region(
+                self.player._loop_start_ms, self.player._loop_end_ms
+            )
     # ------------------------------------------------------------------
     # Handlers
     # ------------------------------------------------------------------
@@ -196,6 +204,7 @@ class MainWindow(QMainWindow):
         self.player.load(path)
         self._set_playback_controls_enabled(True)
         self._update_loop_icon(self.player.loop_mode)
+        self._update_loop_markers()
 
         # update load button icon to indicate a file is loaded
         self.ui.load_btn.setIcon(QIcon(":/icons/load-btn-active.png"))
@@ -217,6 +226,7 @@ class MainWindow(QMainWindow):
         """Cycle the loop state and update the button icon."""
         mode = self.player.cycle_loop()
         self._update_loop_icon(mode)
+        self._update_loop_markers()
 
     def _on_forward_clicked(self):
         """Seek forward. player.seek_forward() cancels any active loop
@@ -224,6 +234,7 @@ class MainWindow(QMainWindow):
         """
         self.player.seek_forward()
         self._update_loop_icon(self.player.loop_mode)
+        self._update_loop_markers()
 
     def _on_back_clicked(self):
         """Seek backward. player.seek_backward() cancels any active loop
@@ -231,6 +242,7 @@ class MainWindow(QMainWindow):
         """
         self.player.seek_backward()
         self._update_loop_icon(self.player.loop_mode)
+        self._update_loop_markers()
 
     def _update_loop_icon(self, mode: LoopMode):
         """Set the loop button icon to match the given loop state.
@@ -265,6 +277,7 @@ class MainWindow(QMainWindow):
         position_ms = self.ui.track_slider.value()
         self.player.seek_to(position_ms)
         self._update_loop_icon(self.player.loop_mode)
+        self._update_loop_markers()
 
     def _on_position_changed(self, position_ms: int):
         """Update the track slider as audio plays.
