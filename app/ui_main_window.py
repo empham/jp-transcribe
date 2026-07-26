@@ -16,8 +16,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow,
-    QPushButton, QSizePolicy, QSlider, QSpacerItem,
-    QVBoxLayout, QWidget)
+    QPushButton, QSizePolicy, QSpacerItem, QVBoxLayout,
+    QWidget)
+
+from app.loop_slider import LoopSlider
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -78,7 +80,7 @@ class Ui_MainWindow(object):
 
         self.track_row.addItem(self.horizontalSpacer_5)
 
-        self.track_slider = QSlider(self.centralwidget)
+        self.track_slider = LoopSlider(self.centralwidget)
         self.track_slider.setObjectName(u"track_slider")
         self.track_slider.setMinimumSize(QSize(640, 32))
         self.track_slider.setMaximumSize(QSize(640, 32))

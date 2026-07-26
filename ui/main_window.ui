@@ -149,7 +149,7 @@
        </spacer>
       </item>
       <item>
-       <widget class="QSlider" name="track_slider">
+       <widget class="LoopSlider" name="track_slider">
         <property name="minimumSize">
          <size>
           <width>640</width>
@@ -328,6 +328,13 @@
    </layout>
   </widget>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>LoopSlider</class>
+   <extends>QSlider</extends>
+   <header>app.loop_slider</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

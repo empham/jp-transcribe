@@ -23,7 +23,12 @@ License:
 
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtCore import QUrl
+from enum import Enum, auto
 
+class LoopMode(Enum):
+    OFF = auto()
+    FIVE = auto()
+    TEN = auto()
 
 class Player:
     """Manages audio file loading, playback state, and seeking.
@@ -46,14 +51,23 @@ class Player:
     SEEK_STEP_MS = 5000  # 5 seconds in milliseconds
 
     def __init__(self):
-        """Initialise the Player, QMediaPlayer, and audio output."""
+        """Initialize the Player, QMediaPlayer, and audio output."""
         self.media_player = QMediaPlayer()
         self._audio_output = QAudioOutput()
         self.media_player.setAudioOutput(self._audio_output)
         self._audio_output.setVolume(1.0)
 
+        """Initialize the loop mode"""
+        self._loop_mode = LoopMode.OFF
+        self._loop_start_ms = None
+        self._loop_end_ms = None
+
         self.file_path: str | None = None
         self.is_playing: bool = False
+
+        # loop-jump check runs on every position tick, alongside gui.py's
+        # own positionChanged connection for slider sync
+        self.media_player.positionChanged.connect(self._check_loop_boundary)
 
     def load(self, file_path: str):
         """Load an audio file from disk, ready for playback.
@@ -64,6 +78,7 @@ class Player:
             file_path (str): Absolute path to the audio file.
                 Supports .mp3, .wav, .m4a, and .ogg.
         """
+        self.reset_loop()
         self.file_path = file_path
         self.media_player.setSource(QUrl.fromLocalFile(file_path))
         self.is_playing = False
@@ -98,11 +113,27 @@ class Player:
         else:
             self.play()
 
+    def _check_loop_boundary(self, position_ms: int):
+        """Jump back to the loop start when playback reaches the loop end.
+
+        Connected directly to QMediaPlayer's positionChanged signal in
+        __init__. Runs independently of gui.py's own positionChanged
+        slot (which handles slider sync) — this one only acts when a
+        loop is active.
+
+        Args:
+            position_ms (int): Current playback position in milliseconds.
+        """
+        if self._loop_mode != LoopMode.OFF and self._loop_end_ms is not None:
+            if position_ms >= self._loop_end_ms:
+                self.media_player.setPosition(self._loop_start_ms)
+    
     def seek_forward(self):
         """Seek forward by SEEK_STEP_MS milliseconds.
 
         Clamps to the end of the track if the seek would overshoot.
         """
+        self.reset_loop()
         duration = self.media_player.duration()
         new_pos = min(self.media_player.position() + self.SEEK_STEP_MS, duration)
         self.media_player.setPosition(new_pos)
@@ -112,6 +143,7 @@ class Player:
 
         Clamps to zero if the seek would undershoot.
         """
+        self.reset_loop()
         new_pos = max(self.media_player.position() - self.SEEK_STEP_MS, 0)
         self.media_player.setPosition(new_pos)
 
@@ -123,4 +155,64 @@ class Player:
         Args:
             position_ms (int): Target position in milliseconds.
         """
+        self.reset_loop()
         self.media_player.setPosition(position_ms)
+    
+    # ------------------------------------------------------------------
+    # Loop
+    # ------------------------------------------------------------------
+    def cycle_loop(self) -> LoopMode:
+        """Cycle loop state: OFF -> FIVE -> TEN -> OFF.
+
+        Capturing the loop window happens here, at the moment the button
+        is pressed, using the *current* playback position as the loop end
+        and (position - N seconds) as the loop start.
+
+        :returns: the new LoopMode, so gui.py can update the button icon.
+        """
+        order = {
+            LoopMode.OFF: LoopMode.FIVE,
+            LoopMode.FIVE: LoopMode.TEN,
+            LoopMode.TEN: LoopMode.OFF,
+        }
+        self._loop_mode = order[self._loop_mode]
+
+        if self._loop_mode == LoopMode.OFF:
+            self._loop_start_ms = None
+            self._loop_end_ms = None
+        else:
+            seconds = 5 if self._loop_mode == LoopMode.FIVE else 10
+            end = self.media_player.position()
+            self._loop_end_ms = max(seconds * 1000, end)
+            self._loop_start_ms = max(0, end - seconds * 1000)
+
+        return self._loop_mode
+    
+    def reset_loop(self) -> LoopMode:
+        """Cancel any active loop and return to OFF state.
+
+        Called whenever playback context changes discontinuously —
+        seeking, loading a new file, or track skip.
+
+        Returns:
+            LoopMode: always LoopMode.OFF, for the GUI to reflect in the
+                loop button icon.
+        """
+        self._loop_mode = LoopMode.OFF
+        self._loop_start_ms = None
+        self._loop_end_ms = None
+        return self._loop_mode
+
+    @property
+    def loop_mode(self) -> LoopMode:
+        return self._loop_mode
+
+    @property
+    def loop_start_ms(self) -> int | None:
+        """int | None: Start of the active loop region, or None if off."""
+        return self._loop_start_ms
+
+    @property
+    def loop_end_ms(self) -> int | None:
+        """int | None: End of the active loop region, or None if off."""
+        return self._loop_end_ms
